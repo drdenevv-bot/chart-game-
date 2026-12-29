@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="cg-store" content="cgt">
+<script src="mob.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>말랑말랑 차트게임</title>
+<meta name="claude:search" content="말랑말랑 차트게임은 종목명과 날짜를 가린 한국 주식 과거 차트로 매수와 매도를 연습하는 게임입니다. 시드를 정하고 캔들, 거래량, 이동평균, 볼린저밴드, RSI, MACD, 윌리엄스 %R, 매물대, 수급을 보며 한 봉씩 넘기고, 판이 끝나면 종목과 날짜, 매매 지점을 복기합니다. 흰 바탕에 증권사 앱처럼 빨강 상승, 파랑 하락 캔들을 씁니다. 모의투자, 차트 트레이닝, 매매 연습기.">
+<script>window.CGP=fetch("data/index.json",{cache:"no-cache"})</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brandrow"><button id="homeB" class="homeb" type="button" aria-label="첫 화면으로" title="첫 화면으로"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5.5h3v5.5h5V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button><button id="brand" class="brand" type="button">말랑말랑 차트게임</button></div>
+  <div class="row"><div id="acct" class="acct"></div><button id="helpB" class="btn ghost newsb" type="button">사용법</button><button id="bakB" class="btn ghost newsb" type="button">기록 옮기기</button><button id="newsB" class="btn ghost newsb" type="button">업데이트 소식 <small id="verL"></small></button></div>
+</header>
+
+<main id="vHome" class="view">
+  <section id="seedBox" class="card seed" hidden>
+    <h1>시작할 돈(시드)을 정해 주세요</h1>
+    <p class="seedp">회사 이름과 날짜를 가린 진짜 차트로 60거래일 동안 사고팔아요.</p>
+    <p class="seedn">여기서 정한 돈으로 판을 계속 이어 가요.<br>처음부터 다시 하는 건 일주일에 한 번만 돼요.</p>
+    <div class="row">
+      <input id="seedIn" type="text" inputmode="numeric" placeholder="예: 10,000,000">
+      <span class="unit">원</span>
+    </div>
+    <div id="seedKo" class="seedko" aria-live="polite"></div>
+    <div class="chips" id="seedQuick"></div>
+    <button id="seedGo" class="btn main seedgo" type="button">시작</button>
+    <div class="seedor">하던 게임이 있다면</div>
+    <button id="seedBak" class="seedrec" type="button"><span><b>다른 곳에서 하던 기록이 있어요</b><small>이어서 하려면 전에 복사해 둔 <i>기록을 넣어 주세요.</i></small></span><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </section>
+
+  <section id="pick" hidden>
+    <div id="heroWrap" class="herowrap"><section id="hero" class="hero room"><div class="snow" aria-hidden="true"></div><div class="hbox"><p class="bub" id="heroBub"></p><img id="heroHu" class="herohu" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-hu="H1" alt="후추"><img id="heroToy" class="herotoy" alt="" hidden><div id="heroPile" class="hpile" aria-hidden="true"></div></div><img id="heroFe" class="hfd hfe" alt="" hidden><img id="heroFd" class="hfd" alt="" hidden><div id="heroGo" class="hgo" aria-hidden="true" hidden><img class="hgi" alt=""><img class="hgo2" alt="" hidden></div><p class="bub hgb" id="heroGb" hidden></p><button id="bowlB" class="bowlb" type="button" aria-label="밥 주기" title="밥 주기" hidden></button><div class="htx"><p class="hst" id="heroSt"></p></div></section><div class="hbtns"><button id="shopB" class="btn ghost shopb" type="button">간식 주기</button><button id="playB" class="btn ghost shopb" type="button">놀이방</button></div></div>
+    <div id="underB" class="underb" hidden><div id="underL" class="underl"></div></div>
+    <div class="pickhead">
+      <div class="pht"><h1>오늘 매매할 차트를 고르세요 <button class="qbtn" type="button" data-tut="home" aria-label="이 화면 설명 보기" title="이 화면 설명">?</button></h1><div id="malgH" class="malgh"></div></div>
+      <div id="headL" class="headl"></div><div id="headR" class="headr"></div>
+    </div>
+    <div class="pgrid" id="pGrid">
+      <div class="pfilt" id="pFilt">
+        <button id="fSum" class="fsum" type="button" aria-expanded="false"><span id="fSumT" class="fsumt"></span><b id="fSumB">바꾸기 ▼</b></button>
+        <div class="filters" id="filters">
+          <div class="frow"><span class="flb">모드</span><div class="seg" id="fMode"></div></div>
+          <div id="csMini" class="csmini" hidden></div>
+          <div class="frow"><span class="flb">시장</span><div class="seg" id="fMarket"></div></div>
+          <div class="frow"><span class="flb">회사 크기</span><div class="seg" id="fCap"></div></div>
+          <p id="fCapN" class="fcapn"></p>
+          <div class="frow fsecr"><span class="flb">업종</span><div class="seg" id="fSec"></div></div>
+          <label class="secck"><input type="checkbox" id="secHC"><span>업종 보이기</span></label>
+          <div class="frow" id="tfRow"><span class="flb">미리보기 봉</span><div class="seg" id="tfSeg" role="group" aria-label="미리보기 봉"></div></div>
+          <div id="csGo" hidden></div>
+        </div>
+      </div>
+      <div class="pmain" id="pMain">
+        <div id="csBox" class="csbox" hidden></div>
+        <div id="csProg" hidden></div>
+        <div id="cands" class="cands"></div>
+        <p class="note" id="dataNote"></p>
+      </div>
+      <div class="plane" id="pLane"><button id="refresh" class="btn main" type="button"><span class="ic" aria-hidden="true">↻</span><span class="rt"><span class="rt1">전체 </span>새로<wbr>고침</span></button><button id="refreshF" class="btn main reff" type="button" hidden>새로고침</button><button id="tfB" type="button">일봉</button></div>
+      <div class="pside" id="pSide">
+        <div class="hurow"><button id="dexB" class="btn ghost dexb" type="button"><span class="nic" data-ic="dexB"></span>후추 도감 <small id="dexN"></small></button><button id="bragB" class="btn ghost dexb" type="button"><span class="nic" data-ic="bragB"></span>자랑 카드</button><button id="assetB" class="btn ghost dexb" type="button"><span class="nic" data-ic="assetB"></span>자산 기록</button></div>
+        <button id="fbB" class="btn fbb" type="button"><span class="nic" data-ic="fbB"></span><span><b>의견 보내기</b><small>불편한 점, 바라는 기능, 버그를 알려 주세요</small></span></button>
+        <label id="huOnRow" class="huonrow"><input type="checkbox" id="huOnC" checked><span class="huic" aria-hidden="true"></span><span class="hutx">후추와 함께 하기</span><small id="huOnT" class="hust" aria-hidden="true"></small></label>
+        <p class="intro1"><button id="introB" class="linkb" type="button">아빠랑 같이 무제한으로 쓰려고 호딱 만들어봤습니다 <b>소개 보기</b></button></p>
+      </div>
+    </div>
+    <h2>지난 판</h2>
+    <p id="histSum" class="histsum" hidden></p>
+    <div id="hist" class="hist"></div>
+  </section>
+  <p id="loadMsg" class="note">데이터 불러오는 중…</p>
+</main>
+
+<main id="vGame" class="view game" hidden>
+  <section class="chartcol">
+    <div class="gbar">
+      <button id="back" class="btn ghost" type="button">← 목록</button>
+      <div id="gTitle" class="gtitle"></div>
+      <div id="gProg" class="gprog"></div><button id="endT" class="btn ghost endt" type="button">종료</button><button class="qbtn" type="button" data-tut="game" aria-label="이 화면 설명 보기" title="이 화면 설명">?</button>
+    </div>
+    <div id="msum" class="msum"></div>
+    <div class="tfrow">
+      <div class="seg" id="tf"></div>
+      <div class="row tools"><button id="layB" class="btn ghost mobonly" type="button">버튼: 아래</button><button id="supB" class="btn ghost" type="button">수급</button><button id="indBtn" class="btn ghost" type="button">보조지표</button><button id="lnBtn" class="btn ghost" type="button">차트 선</button><button id="huBtn" class="btn ghost hub" type="button" aria-label="후추" title="후추"><span class="huic"></span></button><button id="hideB" class="btn ghost" type="button">지표 숨기기</button></div>
+    </div>
+    <div id="indPanel" class="indpanel" hidden></div><div id="lnPanel" class="indpanel lnpanel" hidden></div><div id="huPanel" class="indpanel lnpanel" hidden></div>
+    <div class="chartwrap" id="cw">
+      <div id="sheet" class="sheet" hidden><div class="sbox"><div class="shead"><b>수급 (순매수 수량)</b><button id="sheetX" class="btn ghost" type="button">닫기</button></div><div id="sheetBody" class="sbody"></div></div></div>
+      <canvas id="cv"></canvas>
+      <button id="fsB" class="cbtn" type="button" aria-label="전체화면" title="전체화면">⛶</button>
+      <div id="hl" class="hl"></div><div id="pendBar" class="pendbar" hidden></div><div id="beStrip" class="bestrip" hidden><span id="beStripT"></span><button id="beStripB" type="button">다시 열기</button></div><div id="huW" class="huw" hidden><span id="huWb" class="hwb"></span><img id="huWi" alt="후추"></div>
+      <div id="info" class="info" hidden></div>
+    </div>
+    <div id="chGrip" class="chgrip" title="끌어서 늘리기 · 두 번 누르면 한 화면" role="separator" aria-label="차트 높이 손잡이"></div>
+    <div id="supDock" class="supdock" hidden><div id="dockGrip" class="dockgrip" title="끌어서 높이 조절"></div><div class="shead"><b>수급 (순매수 수량)</b><button id="dockX" class="btn ghost" type="button">닫기</button></div><div id="dockBody" class="sbody"></div></div>
+    <div id="mbar" class="mbar"><span id="mGrip" class="fsgrip" title="끌어서 옮기기 (두 번 누르면 처음 자리로)">⠿</span><div id="mChips" class="mchips"></div><div id="mAmt" class="mkr"></div><span id="mProg" class="mprog fsonly"></span><div class="mbtns"><button id="mBuy" class="btn buy" type="button">매수</button><button id="mSell" class="btn sell" type="button">매도</button><button id="mN1" class="btn main" type="button">+1봉</button><button id="mN5" class="btn main" type="button">+5봉</button><button id="mExt" class="btn ext" type="button" hidden>+30봉 <small>츄르</small></button><button id="mEnd" class="btn ghost" type="button" hidden>종료</button><button id="mMore" class="btn ghost fsonly" type="button">더보기</button><button id="mFsX" class="btn ghost fsonly" type="button">닫기</button></div></div>
+    <div id="mDir" class="mdir"></div>
+  </section>
+  <section class="tradecol" id="tradecol">
+    <div class="tcx"><button id="fsSub" class="btn ghost fslowonly" type="button">보조지표 칸 보기</button><button id="fsReset" class="btn ghost fspc" type="button">버튼 처음 자리로</button><button id="tcX" class="btn ghost" type="button">닫기</button></div>
+    
+    <div id="pos" class="pos"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="tabBody" class="tabbody"></div>
+    <div class="adv">
+      <button id="n1" class="btn main" type="button">다음 1봉</button>
+      <button id="n5" class="btn main" type="button">다음 5봉</button>
+      <button id="ext" class="btn" type="button" hidden>+30봉 (츄르)</button>
+      <button id="endG" class="btn ghost" type="button">종료</button>
+    </div>
+    <div id="log" class="log"></div>
+  </section>
+</main>
+
+<main id="vRev" class="view game" hidden>
+  <section class="chartcol">
+    <div class="gbar"><button id="rBack" class="btn ghost" type="button">← 뒤로</button><div id="rTitle" class="gtitle"></div><button class="qbtn" type="button" data-tut="rev" aria-label="이 화면 설명 보기" title="이 화면 설명">?</button></div>
+    <div class="tfrow">
+      <div class="seg" id="rtf"></div>
+      <div class="row"><button id="rIndBtn" class="btn ghost" type="button">보조지표</button><button id="rHideB" class="btn ghost" type="button">지표 숨기기</button></div>
+    </div>
+    <div id="rIndPanel" class="indpanel" hidden></div>
+    <div class="chartwrap" id="rcw">
+      <canvas id="rcv"></canvas>
+      <div id="rhl" class="hl"></div>
+      <div id="rinfo" class="info" hidden></div>
+    </div>
+  </section>
+  <section class="tradecol">
+    <div id="rHu"></div>
+    <div id="rSum" class="rsum"></div>
+    <div id="rTrades" class="log big"></div>
+    <div class="adv"><button id="rBrag" class="btn ghost" type="button">자랑 카드</button><button id="again" class="btn main" type="button">차트 목록으로</button></div>
+  </section>
+</main>
+
+<div id="csWin" class="cswin" role="dialog" aria-label="조건 보기·고치기" hidden><div id="csWinB"></div></div>
+<div id="modal" class="modal" hidden><div class="mbox"><p id="mText"></p><div class="row end" id="mBtns"></div></div></div>
+<div id="news" class="modal" hidden><div class="mbox newsbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">업데이트 소식</h2><button id="newsX" class="btn ghost" type="button">닫기</button></div><div id="newsList"></div></div></div>
+<div id="help" class="modal" hidden><div class="mbox newsbox helpbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">사용법</h2><span class="hvr"><small class="hver" data-ver></small><button id="helpX" class="btn ghost" type="button">닫기</button></span></div><div id="helpList"></div></div></div>
+<div id="rules" class="modal stm" hidden><div class="mbox stw rul"><div class="stg c4"><img loading="lazy" src="data/start/lf.png" alt=""></div><div class="stb"><h2><span class="nb">차트만 보고</span> 사고팔아 보세요</h2><p>회사 이름과 날짜를 가린 진짜 주식 차트예요. 실제라고 생각하고 본인 스타일대로 연습해 보세요.</p>
+<ul class="stl"><li><strong>게임 돈(시드)을 정해요</strong></li><li class="u"><strong>60거래일 동안 사고팔아요</strong><span>수수료와 세금이 실제처럼 조금씩 빠져요. <i>아무 때나 끝내도 돼요.</i></span></li><li class="u"><strong>더 하고 싶으면 30거래일씩</strong><span>후추에게 츄르(1,000원)를 주면 돼요.</span></li><li class="d"><strong>끝나면 회사 이름과 날짜 공개</strong></li></ul>
+<div class="st2"><div><strong>처음부터 다시는 일주일에 한 번</strong>안 하고 계속 이어 가도 돼요.</div><div><strong>돈을 거의 다 잃으면 파산</strong>시드의 1% 아래가 되면 다음 날 새로 시작해요.</div></div></div>
+<div class="stf"><button id="rulesGo" class="btn main" type="button">다음</button></div></div></div>
+<div id="tut" class="modal tut stm" hidden><div class="mbox tutbox"><div class="tuthead"><b id="tutT"></b><span class="hvr"><small class="hver" data-ver></small><button id="tutX" class="btn ghost" type="button">닫기</button></span></div><div class="tutimg"><img id="tutImg" alt=""></div><p id="tutTx" class="tuttx"></p><div id="tutDots" class="tutdots"></div><div class="tutnav"><button id="tutP" class="btn ghost" type="button">이전</button><button id="tutN" class="btn main" type="button">다음</button></div></div></div>
+<div id="bak" class="modal" hidden><div class="mbox newsbox bakbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">기록 옮기기</h2><button id="bakX" class="btn ghost" type="button">닫기</button></div>
+<h3>내 기록 복사</h3><p class="bnote">버튼을 눌러 복사한 다음, 카톡 "나와의 채팅"이나 메모에 붙여 두세요.</p>
+<p id="bakInfo" class="note"></p><button id="bakCopy" class="btn main bakbig" type="button">내 기록 복사</button><textarea id="bakOut" readonly rows="3" hidden></textarea>
+<h3>기록 불러오기</h3><p class="bnote">카톡이나 메모에서 그 글자를 통째로 복사해 와서 아래 칸에 붙여 넣어요.</p>
+<textarea id="bakIn" rows="2" placeholder="여기에 붙여 넣기"></textarea><p id="bakSt" class="bakst"></p>
+<div class="row"><label class="btn ghost filebtn">파일 고르기<input id="bakFile" type="file" accept=".txt,.json,text/plain,application/json" hidden></label><button id="bakLoad" class="btn main" type="button">불러오기</button></div></div></div>
+<div id="dex" class="modal" hidden><div class="mbox newsbox dexbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">후추 도감</h2><button id="dexX" class="btn ghost" type="button">닫기</button></div><p id="dexHead" class="dexhead"></p><p class="bnote">판이 끝날 때마다 후추가 한 마리씩 와요. 벌면 신난 후추, 잃으면 시무룩한 후추, 본전 근처(-3%~+3%)면 평소 후추예요. 같은 후추를 5번 모으면 반짝여요. 간식을 주거나 물건을 사 주거나 놀아 줘도 오는 후추가 있어요.</p><button id="dexAll" class="btn ghost" type="button" hidden>전체 그림 목록 (테스트용)</button><div id="dexList" class="dexlist"></div></div></div>
+<div id="huPop" class="modal" hidden><div class="mbox hupop"><div id="huPopBody"></div><div class="row end"><button id="huPopX" class="btn main" type="button">좋아</button></div></div></div>
+<div id="asset" class="modal" hidden><div class="mbox newsbox assetbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">자산 기록</h2><button id="assetX" class="btn ghost" type="button">닫기</button></div><p class="bnote">게임한 날짜 기준이에요. 줄을 누르면 그때 한 판들이 펼쳐져요.</p><div id="asTf" class="seg"></div><canvas id="asCv"></canvas><div id="asTab"></div></div></div>
+<div id="hello" class="modal stm" hidden><div class="mbox stw hel"><div class="stg c7"><img loading="lazy" src="data/start/cs.png" alt=""></div><div class="stb"><small class="stbr">말랑말랑 차트게임</small><h2>안녕하세요</h2><p class="stq">시간과 정신의 방처럼 써보세요.</p></div>
+<div class="stf"><label class="sthu"><span><b>후추와 함께 하기</b><small>고양이 후추가 가끔 화면에 나와요.<br>첫 화면에서 언제든 바꿀 수 있어요.</small></span><input type="checkbox" id="helHu" role="switch"></label><button id="helGo" class="btn ghost" type="button">바로 시작</button><button id="helEx" class="btn main" type="button">설명 보기</button></div></div></div>
+<div id="intro" class="modal stm pop" hidden><div class="mbox stw"><div class="stg c4"><img loading="lazy" src="data/start/lf.png" alt=""></div><div class="stb"><h2>안녕하세요</h2><p>아빠랑 같이 무제한으로 쓰려고 호딱 만들어봤습니다. 원래 하던 앱이 불편했었는데, 치맨 연구소의 종베퀴즈에서 영감을 받아 제가 원하는 기능을 잔뜩 더 추가했답니다.</p><p class="stq"><span class="nb">시간과 정신의 방처럼 써보세요.</span><br>재밌네요.</p><p class="stdt">2026년 12월 22일에 만들었어요</p></div><div class="stf"><button id="introGo" class="btn main" type="button">닫기</button></div></div></div>
+<div id="netBar" class="netbar" hidden role="status"><span id="netTx">자료가 늦게 와요</span><button id="netGo" class="btn main" type="button">⟳ 다시 받기</button><button id="netX" class="btn ghost" type="button" aria-label="닫기">✕</button></div>
+<div id="play" class="modal" hidden><div class="mbox shopbox playbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">놀이방</h2><button id="playX" class="btn ghost" type="button">닫기</button></div><div id="playStage" class="pstage"><div class="psbox"><p class="bub" id="playBub"></p><img id="playHu" class="herohu" alt="후추"></div><div id="playPile" class="pile"></div></div><div id="playTabs" class="seg playtabs"></div><p class="bnote" id="playNote"></p><div id="playList" class="shoplist"></div></div></div>
+<div id="shop" class="modal" hidden><div class="mbox shopbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">후추 간식 가게</h2><button id="shopX" class="btn ghost" type="button">닫기</button></div><p class="bnote">내 게임 돈으로 후추에게 간식을 사 줘요. 게임에는 아무 효과가 없고, 준 간식은 도감에 쌓여요.</p><div id="shopList" class="shoplist"></div></div></div>
+<div id="be" class="modal" hidden><div class="mbox bebox"><img class="rulehu" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-hu="H11" alt=""><h2>평단에 왔어요</h2><div id="beBody"></div><div class="row end" style="gap:8px;flex-wrap:wrap"><button id="beLook" class="btn ghost" type="button">차트 보기</button><button id="beHold" class="btn ghost" type="button">계속 들고 가기</button><button id="beSell" class="btn sell" type="button">본전에 매도</button></div><label class="bnote beoff"><input type="checkbox" id="beOff"> 이번 판만 안 보기</label></div></div>
+<div id="ul" class="modal" hidden><div class="mbox bebox"><img class="rulehu" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-hu="H9" id="ulImg" alt=""><h2 id="ulT">어제 상한가였어요</h2><div id="ulBody"></div><div class="row end" style="gap:8px;flex-wrap:wrap"><button id="ulLook" class="btn ghost" type="button">차트 보기</button><button id="ulHold" class="btn ghost" type="button">계속 들고 가기</button><button id="ulSell" class="btn sell" type="button">시가에 매도</button></div></div></div>
+<div id="nick" class="modal stm" hidden><div class="mbox stw nic"><div class="stg c4"><img loading="lazy" src="data/start/gf.png" alt=""></div><div class="stb"><h2 id="nickT">닉네임을 정해 주세요</h2><p>위쪽 줄과 자랑 카드에 나와요. 10자까지 돼요.<br>비워 두면 번호 붙은 "후추 집사"로 해 둘게요.</p><input id="nickIn" type="text" maxlength="10" placeholder="후추 집사" autocomplete="off"></div><div class="stf"><button id="nickX" class="btn ghost" type="button">취소</button><button id="nickGo" class="btn main" type="button">좋아요</button></div></div></div>
+<div id="brag" class="modal" hidden><div class="mbox newsbox bragbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">자랑 카드 <small id="cbN" class="cbn"></small></h2><button id="bragX" class="btn ghost" type="button">닫기</button></div><label class="bnote">닉네임 <input id="bragNick" type="text" maxlength="10" placeholder="후추 집사"></label><p id="cbTop" class="cbtop"></p><img id="bragImg" alt="자랑 카드"><button id="bragSave" class="btn main bsave" type="button">그림 저장</button><div id="cbGrid" class="cbgrid"></div><p class="bnote">카드를 누르면 크게 보고 옆으로 넘겨요. 저장이 안 되면 휴대폰은 그림을 길게 눌러서, 컴퓨터는 오른쪽 클릭으로 저장해요.</p></div></div>
+<div id="cardV" class="modal" hidden><div class="mbox cvbox"><div class="row" style="justify-content:space-between"><b id="cvN"></b><button id="cvX" class="btn ghost" type="button">닫기</button></div><img id="cvImg" alt="자랑 카드"><div class="row cvbtn"><button id="cvPrev" class="btn ghost" type="button">◀ 이전</button><button id="cvSave" class="btn main" type="button">저장</button><button id="cvNext" class="btn ghost" type="button">다음 ▶</button></div></div></div>
+<div id="mulV" class="modal mulv" hidden><div class="mulbox"><div class="mulhd"><b id="mulT"></b><span id="mulC"></span><button id="mulX" type="button" aria-label="닫기">✕</button></div><img id="mulI" alt="시드 스페셜 카드"><div class="mulbt"><button id="mulS" class="btn ghost" type="button">그림 저장</button><button id="mulNx" class="btn ghost" type="button">다음 카드 ▶</button><button id="mulOk" class="btn main" type="button">닫기</button></div></div></div>
+<div id="csEdM" class="modal" hidden><div class="mbox csedbox" id="csEdBox"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
